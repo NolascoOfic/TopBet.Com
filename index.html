@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusBet - Premium Casino & Sportsbook</title>
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+            --font-serif: "Playfair Display", serif;
+            --color-gold: #D4AF37;
+            --color-gold-light: #F9E79F;
+            --color-bg-dark: #050505;
+            --color-card-dark: #121212;
+        }
+
+        body {
+            @apply bg-bg-dark text-white font-sans antialiased overflow-x-hidden;
+        }
+
+        .glass {
+            @apply bg-white/5 backdrop-blur-lg border border-white/10;
+        }
+
+        .gold-gradient {
+            background: linear-gradient(135deg, #D4AF37 0%, #F9E79F 50%, #D4AF37 100%);
+        }
+
+        .gold-text {
+            @apply bg-clip-text text-transparent;
+            background: linear-gradient(135deg, #D4AF37 0%, #F9E79F 50%, #D4AF37 100%);
+        }
+
+        .modal-overlay {
+            @apply fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300;
+        }
+
+        .modal-overlay.active {
+            @apply opacity-100 pointer-events-auto;
+        }
+
+        .modal-content {
+            @apply bg-card-dark border border-white/10 rounded-2xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-300;
+        }
+
+        .modal-overlay.active .modal-content {
+            @apply scale-100;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { @apply bg-transparent; }
+        ::-webkit-scrollbar-thumb { @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors; }
+
+        @keyframes rocket-float {
+            0%, 100% { transform: translate(0, 0) rotate(45deg); }
+            50% { transform: translate(10px, -10px) rotate(47deg); }
+        }
+
+        .rocket-anim {
+            animation: rocket-float 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-40 glass border-b border-white/5 px-4 lg:px-8 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-8">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center shadow-[0_0_15px_rgba(212,175,55,0.3)]">
+                    <i data-lucide="trophy" class="text-black w-6 h-6"></i>
+                </div>
+                <span class="text-xl font-black tracking-tighter uppercase italic">Nexus<span class="text-gold">Bet</span></span>
+            </div>
+
+            <div class="hidden lg:flex items-center gap-6 text-sm font-bold text-white/50">
+                <a href="#" class="hover:text-white transition-colors flex items-center gap-2">
+                    <i data-lucide="layout-grid" class="w-4 h-4"></i> CASSINO
+                </a>
+                <a href="#" class="hover:text-white transition-colors flex items-center gap-2">
+                    <i data-lucide="trending-up" class="w-4 h-4"></i> ESPORTES
+                </a>
+                <a href="#" class="hover:text-white transition-colors flex items-center gap-2">
+                    <i data-lucide="flame" class="w-4 h-4"></i> PROMOÇÕES
+                </a>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <div class="hidden sm:flex items-center gap-3 px-4 py-2 rounded-full bg-white/5 border border-white/10">
+                <div class="flex flex-col items-end">
+                    <span class="text-[10px] font-bold text-white/30 uppercase leading-none">Saldo</span>
+                    <span id="nav-balance" class="text-sm font-bold text-gold">R$ 1.000,00</span>
+                </div>
+                <button onclick="toggleWallet()" class="p-1.5 rounded-full gold-gradient text-black hover:scale-105 transition-transform">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button class="p-2 hover:bg-white/5 rounded-full transition-colors relative">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="absolute top-2 right-2 w-2 h-2 bg-gold rounded-full border-2 border-bg-dark"></span>
+                </button>
+                <div class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center cursor-pointer hover:border-gold transition-colors">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex min-h-[calc(100vh-65px)]">
+        <!-- Sidebar -->
+        <aside class="hidden lg:flex w-64 flex-col border-r border-white/5 p-6 gap-8">
+            <div>
+                <h3 class="text-[10px] font-bold text-white/20 uppercase tracking-widest mb-4">Favoritos</h3>
+                <div class="space-y-2">
+                    <button class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="star" class="w-4 h-4 text-white/20 group-hover:text-gold transition-colors"></i>
+                            <span class="text-sm font-bold">Slots</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-white/10"></i>
+                    </button>
+                    <button class="w-full flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5 transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="rocket" class="w-4 h-4 text-gold"></i>
+                            <span class="text-sm font-bold">Crash</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-white/10"></i>
+                    </button>
+                    <button class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="star" class="w-4 h-4 text-white/20 group-hover:text-gold transition-colors"></i>
+                            <span class="text-sm font-bold">Roleta</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-white/10"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-[10px] font-bold text-white/20 uppercase tracking-widest mb-4">Provedores</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="h-12 rounded-lg bg-white/5 border border-white/5 flex items-center justify-center grayscale hover:grayscale-0 cursor-pointer transition-all">
+                        <div class="w-8 h-2 bg-white/20 rounded-full"></div>
+                    </div>
+                    <div class="h-12 rounded-lg bg-white/5 border border-white/5 flex items-center justify-center grayscale hover:grayscale-0 cursor-pointer transition-all">
+                        <div class="w-8 h-2 bg-white/20 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 lg:p-8 overflow-y-auto space-y-12 max-w-7xl mx-auto">
+            <!-- Hero Banner -->
+            <section class="relative h-[400px] rounded-3xl overflow-hidden group">
+                <img src="https://picsum.photos/seed/casino/1920/1080?blur=2" alt="Banner" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                <div class="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent"></div>
+                
+                <div class="relative h-full flex flex-col justify-center px-12 max-w-2xl space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/20 border border-gold/30 text-gold text-xs font-bold uppercase tracking-wider">
+                        <i data-lucide="zap" class="w-3.5 h-3.5 fill-current"></i>
+                        Bônus de Boas-Vindas 200%
+                    </div>
+                    
+                    <h1 class="text-6xl font-black leading-tight italic">A PRÓXIMA GERAÇÃO DE <span class="gold-text">APOSTAS</span></h1>
+                    
+                    <p class="text-lg text-white/70 font-medium">Experimente a emoção do cassino premium com depósitos instantâneos via PIX e os jogos mais quentes do mercado.</p>
+                    
+                    <div class="flex gap-4">
+                        <button class="px-8 py-4 rounded-2xl gold-gradient text-black font-black hover:scale-105 transition-transform shadow-[0_0_30px_rgba(212,175,55,0.4)]">COMEÇAR AGORA</button>
+                        <button class="px-8 py-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 font-black hover:bg-white/20 transition-colors">VER JOGOS</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Crash Game -->
+            <section class="space-y-6">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 rounded-xl bg-orange-500/10 text-orange-500">
+                        <i data-lucide="flame" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black uppercase tracking-tight">Crash Original</h2>
+                        <p class="text-sm text-white/40 font-bold">O jogo mais popular do momento</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                    <!-- Betting Panel -->
+                    <div class="lg:col-span-1 space-y-4">
+                        <div class="p-6 rounded-2xl bg-card-dark border border-white/10">
+                            <div class="flex items-center gap-2 mb-6">
+                                <i data-lucide="rocket" class="text-gold w-5 h-5"></i>
+                                <h3 class="font-bold uppercase tracking-wider text-sm">Crash Game</h3>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="text-xs font-bold text-white/40 uppercase mb-2 block">Quantia</label>
+                                    <div class="relative">
+                                        <input id="bet-amount" type="number" value="10" class="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 focus:outline-none focus:border-gold transition-colors">
+                                        <div class="absolute right-2 top-1/2 -translate-y-1/2 flex gap-1">
+                                            <button onclick="adjustBet(0.5)" class="px-2 py-1 text-[10px] font-bold bg-white/10 rounded hover:bg-white/20">1/2</button>
+                                            <button onclick="adjustBet(2)" class="px-2 py-1 text-[10px] font-bold bg-white/10 rounded hover:bg-white/20">2x</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button id="game-btn" onclick="handleGameAction()" class="w-full py-4 rounded-xl gold-gradient text-black font-black text-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+                                    <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+                                    APOSTAR
+                                </button>
+
+                                <div id="game-error" class="hidden flex items-center gap-2 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500 text-xs">
+                                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                                    <span id="error-msg">Saldo insuficiente</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-6 rounded-2xl bg-card-dark border border-white/10">
+                            <div class="flex items-center gap-2 mb-4">
+                                <i data-lucide="history" class="text-white/40 w-4 h-4"></i>
+                                <h3 class="font-bold uppercase tracking-wider text-xs text-white/40">Histórico</h3>
+                            </div>
+                            <div id="crash-history" class="flex flex-wrap gap-2">
+                                <!-- History items injected here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Game Display -->
+                    <div class="lg:col-span-3 relative min-h-[400px] rounded-2xl bg-card-dark border border-white/10 overflow-hidden flex flex-col items-center justify-center">
+                        <div class="absolute inset-0 opacity-20 pointer-events-none">
+                            <div class="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-gold/20 to-transparent"></div>
+                            <div class="grid grid-cols-10 grid-rows-10 w-full h-full border border-white/5"></div>
+                        </div>
+
+                        <div id="game-display" class="text-center z-10">
+                            <div id="multiplier-text" class="text-8xl font-black tabular-nums text-white/20">1.00x</div>
+                            <div id="game-status" class="hidden mt-4 flex items-center justify-center gap-2 text-emerald-500 font-bold">
+                                <i data-lucide="trending-up" class="w-5 h-5"></i>
+                                <span>Subindo...</span>
+                            </div>
+                        </div>
+
+                        <!-- Rocket -->
+                        <div id="rocket" class="hidden absolute bottom-1/4 left-1/4 text-gold rocket-anim">
+                            <i data-lucide="rocket" class="w-12 h-12 fill-current"></i>
+                            <div class="absolute -bottom-4 -left-4 w-8 h-8 bg-orange-500 rounded-full blur-xl opacity-50"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Popular Games -->
+            <section class="space-y-8">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-2xl font-black uppercase tracking-tight flex items-center gap-3">
+                        <i data-lucide="trophy" class="text-gold"></i>
+                        Jogos Populares
+                    </h2>
+                    <button class="text-sm font-bold text-white/40 hover:text-gold transition-colors flex items-center gap-1">
+                        Ver Todos <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <div class="relative aspect-[3/4] rounded-2xl overflow-hidden group cursor-pointer border border-white/5">
+                        <img src="https://picsum.photos/seed/slot1/400/600" alt="Game" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60"></div>
+                        <div class="absolute bottom-0 left-0 w-full p-4">
+                            <p class="text-xs font-bold text-gold uppercase tracking-widest mb-1">Pragmatic</p>
+                            <p class="text-sm font-black truncate">Gates of Olympus</p>
+                        </div>
+                    </div>
+                    <div class="relative aspect-[3/4] rounded-2xl overflow-hidden group cursor-pointer border border-white/5">
+                        <img src="https://picsum.photos/seed/slot2/400/600" alt="Game" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60"></div>
+                        <div class="absolute bottom-0 left-0 w-full p-4">
+                            <p class="text-xs font-bold text-gold uppercase tracking-widest mb-1">Pragmatic</p>
+                            <p class="text-sm font-black truncate">Sweet Bonanza</p>
+                        </div>
+                    </div>
+                    <div class="relative aspect-[3/4] rounded-2xl overflow-hidden group cursor-pointer border border-white/5">
+                        <img src="https://picsum.photos/seed/slot3/400/600" alt="Game" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60"></div>
+                        <div class="absolute bottom-0 left-0 w-full p-4">
+                            <p class="text-xs font-bold text-gold uppercase tracking-widest mb-1">Spribe</p>
+                            <p class="text-sm font-black truncate">Aviator</p>
+                        </div>
+                    </div>
+                    <div class="relative aspect-[3/4] rounded-2xl overflow-hidden group cursor-pointer border border-white/5">
+                        <img src="https://picsum.photos/seed/slot4/400/600" alt="Game" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60"></div>
+                        <div class="absolute bottom-0 left-0 w-full p-4">
+                            <p class="text-xs font-bold text-gold uppercase tracking-widest mb-1">Pragmatic</p>
+                            <p class="text-sm font-black truncate">Sugar Rush</p>
+                        </div>
+                    </div>
+                    <div class="relative aspect-[3/4] rounded-2xl overflow-hidden group cursor-pointer border border-white/5">
+                        <img src="https://picsum.photos/seed/slot5/400/600" alt="Game" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60"></div>
+                        <div class="absolute bottom-0 left-0 w-full p-4">
+                            <p class="text-xs font-bold text-gold uppercase tracking-widest mb-1">Pragmatic</p>
+                            <p class="text-sm font-black truncate">Big Bass</p>
+                        </div>
+                    </div>
+                    <div class="relative aspect-[3/4] rounded-2xl overflow-hidden group cursor-pointer border border-white/5">
+                        <img src="https://picsum.photos/seed/slot6/400/600" alt="Game" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60"></div>
+                        <div class="absolute bottom-0 left-0 w-full p-4">
+                            <p class="text-xs font-bold text-gold uppercase tracking-widest mb-1">Spribe</p>
+                            <p class="text-sm font-black truncate">Mines</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Wallet Modal -->
+    <div id="wallet-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 rounded-lg bg-gold/10 text-gold">
+                            <i data-lucide="wallet" class="w-6 h-6"></i>
+                        </div>
+                        <h2 class="text-xl font-semibold">Minha Carteira</h2>
+                    </div>
+                    <button onclick="toggleWallet()" class="p-2 hover:bg-white/5 rounded-full transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="mb-8 p-6 rounded-xl bg-white/5 border border-white/5">
+                    <p class="text-sm text-white/50 mb-1">Saldo Disponível</p>
+                    <p id="modal-balance" class="text-3xl font-bold text-gold">R$ 1.000,00</p>
+                </div>
+
+                <div class="space-y-6">
+                    <div>
+                        <label class="text-sm font-medium text-white/70 mb-2 block">Valor do Depósito</label>
+                        <div class="grid grid-cols-4 gap-2 mb-4">
+                            <button onclick="setDepositAmount(20)" class="py-2 rounded-lg border border-white/10 bg-white/5 hover:border-white/30 transition-all text-sm font-medium">R$ 20</button>
+                            <button onclick="setDepositAmount(50)" class="py-2 rounded-lg border border-gold bg-gold/10 text-gold transition-all text-sm font-medium">R$ 50</button>
+                            <button onclick="setDepositAmount(100)" class="py-2 rounded-lg border border-white/10 bg-white/5 hover:border-white/30 transition-all text-sm font-medium">R$ 100</button>
+                            <button onclick="setDepositAmount(500)" class="py-2 rounded-lg border border-white/10 bg-white/5 hover:border-white/30 transition-all text-sm font-medium">R$ 500</button>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-white/50">R$</span>
+                            <input id="deposit-input" type="number" value="50" class="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 focus:outline-none focus:border-gold transition-colors">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="handleDeposit()" id="deposit-btn" class="flex items-center justify-center gap-2 py-3 rounded-xl gold-gradient text-black font-bold hover:opacity-90 transition-opacity">
+                            <i data-lucide="arrow-down-left" class="w-4.5 h-4.5"></i>
+                            Depositar
+                        </button>
+                        <button class="flex items-center justify-center gap-2 py-3 rounded-xl bg-white/5 border border-white/10 font-bold hover:bg-white/10 transition-colors">
+                            <i data-lucide="arrow-up-right" class="w-4.5 h-4.5"></i>
+                            Sacar
+                        </button>
+                    </div>
+
+                    <div class="pt-6 border-t border-white/10">
+                        <p class="text-xs text-white/30 uppercase tracking-widest font-semibold mb-4">Métodos de Pagamento</p>
+                        <div class="flex gap-4">
+                            <div class="flex flex-col items-center gap-2 opacity-50 hover:opacity-100 transition-opacity cursor-pointer">
+                                <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center border border-white/10">
+                                    <i data-lucide="landmark" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-[10px] font-bold">PIX</span>
+                            </div>
+                            <div class="flex flex-col items-center gap-2 opacity-50 hover:opacity-100 transition-opacity cursor-pointer">
+                                <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center border border-white/10">
+                                    <i data-lucide="credit-card" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-[10px] font-bold">CARTÃO</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // State Management
+        let balance = 1000.00;
+        let gameState = 'idle'; // idle, running, crashed
+        let multiplier = 1.00;
+        let gameInterval = null;
+        let history = [];
+
+        // UI Elements
+        const navBalance = document.getElementById('nav-balance');
+        const modalBalance = document.getElementById('modal-balance');
+        const betInput = document.getElementById('bet-amount');
+        const gameBtn = document.getElementById('game-btn');
+        const multiplierText = document.getElementById('multiplier-text');
+        const gameStatus = document.getElementById('game-status');
+        const rocket = document.getElementById('rocket');
+        const crashHistory = document.getElementById('crash-history');
+        const gameError = document.getElementById('game-error');
+        const errorMsg = document.getElementById('error-msg');
+        const walletModal = document.getElementById('wallet-modal');
+        const depositInput = document.getElementById('deposit-input');
+        const depositBtn = document.getElementById('deposit-btn');
+
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
+        }
+
+        function updateBalanceUI() {
+            const formatted = formatCurrency(balance);
+            navBalance.textContent = formatted;
+            modalBalance.textContent = formatted;
+        }
+
+        function toggleWallet() {
+            walletModal.classList.toggle('active');
+        }
+
+        function setDepositAmount(val) {
+            depositInput.value = val;
+        }
+
+        async function handleDeposit() {
+            const amount = parseFloat(depositInput.value);
+            if (isNaN(amount) || amount <= 0) return;
+
+            depositBtn.disabled = true;
+            depositBtn.innerHTML = `<div class="w-5 h-5 border-2 border-black/20 border-t-black rounded-full animate-spin"></div>`;
+            
+            await new Promise(r => setTimeout(r, 1500));
+            
+            balance += amount;
+            updateBalanceUI();
+            
+            depositBtn.disabled = false;
+            depositBtn.innerHTML = `<i data-lucide="arrow-down-left" class="w-4.5 h-4.5"></i> Depositar`;
+            lucide.createIcons();
+            toggleWallet();
+        }
+
+        function adjustBet(factor) {
+            if (gameState === 'running') return;
+            betInput.value = (parseFloat(betInput.value) * factor).toFixed(2);
+        }
+
+        function showError(msg) {
+            errorMsg.textContent = msg;
+            gameError.classList.remove('hidden');
+            setTimeout(() => gameError.classList.add('hidden'), 3000);
+        }
+
+        function handleGameAction() {
+            if (gameState === 'idle' || gameState === 'crashed') {
+                startGame();
+            } else if (gameState === 'running') {
+                cashout();
+            }
+        }
+
+        function startGame() {
+            const bet = parseFloat(betInput.value);
+            if (isNaN(bet) || bet <= 0) return;
+            if (bet > balance) {
+                showError("Saldo insuficiente");
+                return;
+            }
+
+            balance -= bet;
+            updateBalanceUI();
+
+            gameState = 'running';
+            multiplier = 1.00;
+            
+            gameBtn.classList.remove('gold-gradient');
+            gameBtn.classList.add('bg-emerald-500', 'text-black');
+            gameBtn.innerHTML = `CASHOUT <span id="btn-mult">1.00</span>x`;
+            
+            multiplierText.classList.remove('text-white/20', 'text-red-500');
+            multiplierText.classList.add('text-gold');
+            gameStatus.classList.remove('hidden');
+            rocket.classList.remove('hidden');
+
+            const crashPoint = Math.random() * 5 + 1.1;
+            const startTime = Date.now();
+
+            gameInterval = setInterval(() => {
+                const elapsed = (Date.now() - startTime) / 1000;
+                multiplier = Math.pow(1.06, elapsed * 5);
+                
+                if (multiplier >= crashPoint) {
+                    crash();
+                } else {
+                    multiplierText.textContent = multiplier.toFixed(2) + 'x';
+                    const btnMult = document.getElementById('btn-mult');
+                    if (btnMult) btnMult.textContent = multiplier.toFixed(2);
+                }
+            }, 50);
+        }
+
+        function cashout() {
+            if (gameState !== 'running') return;
+            
+            const bet = parseFloat(betInput.value);
+            const win = bet * multiplier;
+            balance += win;
+            updateBalanceUI();
+
+            stopGame('idle');
+        }
+
+        function crash() {
+            stopGame('crashed');
+            multiplierText.classList.remove('text-gold');
+            multiplierText.classList.add('text-red-500');
+            multiplierText.textContent = multiplier.toFixed(2) + 'x';
+            
+            // Add to history
+            const hItem = document.createElement('span');
+            hItem.className = `px-2 py-1 rounded text-[10px] font-bold ${multiplier >= 2 ? 'bg-emerald-500/20 text-emerald-500' : 'bg-red-500/20 text-red-500'}`;
+            hItem.textContent = multiplier.toFixed(2) + 'x';
+            crashHistory.prepend(hItem);
+            if (crashHistory.children.length > 10) crashHistory.lastChild.remove();
+        }
+
+        function stopGame(nextState) {
+            clearInterval(gameInterval);
+            gameState = nextState;
+            
+            gameBtn.classList.remove('bg-emerald-500');
+            gameBtn.classList.add('gold-gradient');
+            gameBtn.innerHTML = `<i data-lucide="play" class="w-5 h-5 fill-current"></i> APOSTAR`;
+            lucide.createIcons();
+
+            gameStatus.classList.add('hidden');
+            rocket.classList.add('hidden');
+            
+            if (nextState === 'idle') {
+                multiplierText.classList.add('text-white/20');
+                multiplierText.textContent = '1.00x';
+            }
+        }
+    </script>
+</body>
+</html>
